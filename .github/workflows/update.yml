@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,17 +52,18 @@ jobs:
           chmod +x sing-box
           ./sing-box version | head -n 2
 
-      - name: Collect from 50 repos & GeoIP US filter
+      - name: Collect US-only RF-safe configs from 50 repos
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python merge.py
 
-      - name: Live verify US exit IP & RF protocols
+      - name: Fast TCP pre-check + Live verify US exit IP
         run: python verify_us.py
 
       - name: Commit and Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add all_configs.txt us_rf_all.txt us_rf_verified.txt verify_summary.json README.md
-          git diff --staged --quiet || (git commit -m "Update configs (50 authors + verified US)" && git push)
+          git rm -f --ignore-unmatch all_configs.txt
+          git add us_only.txt us_rf_verified.txt us_rf_all.txt verify_summary.json README.md
+          git diff --staged --quiet || (git commit -m "Update US-only RF-safe configs" && git push)

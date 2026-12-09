@@ -4,10 +4,15 @@ on:
   push:
     paths:
       - "merge.py"
+      - "verify_us.py"
       - ".github/workflows/update.yml"
   schedule:
     - cron: "0 */3 * * *"
   workflow_dispatch:
+
+concurrency:
+  group: update-vpn-configs
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -15,6 +20,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,14 +30,39 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Merge all 17 repos
+      - name: Install Python deps
+        run: pip install --quiet "requests[socks]"
+
+      - name: Download GeoIP DB, Xray-core and sing-box
+        run: |
+          set -e
+          curl -fsSL -o geolite2-country-ipv4.csv \
+            "https://raw.githubusercontent.com/sapics/ip-location-db/main/geolite2-country/geolite2-country-ipv4.csv"
+
+          curl -fsSL -o xray.zip \
+            "https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip"
+          unzip -oq xray.zip xray
+          chmod +x xray
+          ./xray version | head -n 2
+
+          SB_URL=$(curl -fsSL "https://api.github.com/repos/SagerNet/sing-box/releases/latest" \
+            | python3 -c "import sys, json; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if 'linux-amd64.tar.gz' in a['name'] and 'musl' not in a['name']))")
+          curl -fsSL -o sing-box.tar.gz "$SB_URL"
+          tar -xzf sing-box.tar.gz --wildcards --strip-components=1 "*/sing-box"
+          chmod +x sing-box
+          ./sing-box version | head -n 2
+
+      - name: Collect from 50 repos & GeoIP US filter
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python merge.py
+
+      - name: Live verify US exit IP & RF protocols
+        run: python verify_us.py
 
       - name: Commit and Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add all_configs.txt README.md
-          git diff --staged --quiet || (git commit -m "Update configs" && git push)
+          git add all_configs.txt us_rf_all.txt us_rf_verified.txt verify_summary.json README.md
+          git diff --staged --quiet || (git commit -m "Update configs (50 authors + verified US)" && git push)

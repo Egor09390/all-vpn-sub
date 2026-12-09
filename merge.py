@@ -10,11 +10,6 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-# 0 = 100% конфигов каждого автора без искусственных лимитов
-MAX_PER_AUTHOR = 0
-# Безопасный лимит размера all_configs.txt для GitHub (жёсткий предел GitHub — 100 МБ)
-MAX_ALL_FILE_BYTES = 85 * 1024 * 1024
-
 GEOIP_CSV = os.environ.get("GEOIP_CSV", "geolite2-country-ipv4.csv")
 
 REPOS = [
@@ -75,15 +70,10 @@ REPOS = [
 
 PROTOCOLS = (
     "vless://",
-    "vmess://",
     "trojan://",
-    "ss://",
-    "ssr://",
     "hy2://",
     "hysteria2://",
-    "hysteria://",
     "tuic://",
-    "wireguard://",
 )
 
 BAD_TLDS = (".ru", ".su", ".by", ".ir", ".cn", ".kp", ".local", ".lan", ".internal")
@@ -117,7 +107,7 @@ GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 
 
 def http_get(url: str, is_api: bool = False, timeout: int = 20) -> bytes | None:
-    headers = {"User-Agent": "v2ray-sub-merger/2.0"}
+    headers = {"User-Agent": "v2ray-us-merger/3.0"}
     if is_api and GITHUB_TOKEN:
         headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
     req = urllib.request.Request(url, headers=headers)
@@ -161,7 +151,7 @@ def try_decode_base64(text: str) -> str | None:
     for decoder in (base64.b64decode, base64.urlsafe_b64decode):
         try:
             decoded = decoder(cleaned + pad).decode("utf-8", errors="ignore")
-            if any(p in decoded for p in PROTOCOLS):
+            if "://" in decoded:
                 return decoded
         except Exception:
             continue
@@ -170,7 +160,7 @@ def try_decode_base64(text: str) -> str | None:
 
 def extract_configs(raw_bytes: bytes) -> list[str]:
     text = raw_bytes.decode("utf-8", errors="ignore")
-    if not any(p in text for p in PROTOCOLS):
+    if "://" not in text:
         decoded = try_decode_base64(text)
         if not decoded:
             return []
@@ -194,41 +184,10 @@ def extract_configs(raw_bytes: bytes) -> list[str]:
     return found
 
 
-def normalize_and_tag(config: str, author: str) -> tuple[str, str]:
-    if config.startswith("vmess://"):
-        b64_part = config[8:].strip()
-        try:
-            pad = "=" * (-len(b64_part) % 4)
-            data = json.loads(base64.b64decode(b64_part + pad).decode("utf-8"))
-            if not isinstance(data, dict):
-                return config, config
-            dedup_key = (
-                f"vmess|{data.get('add')}|{data.get('port')}|{data.get('id')}|"
-                f"{data.get('net')}|{data.get('path')}|{data.get('sni')}|{data.get('host')}"
-            )
-            old_ps = str(data.get("ps", "")).strip()
-            data["ps"] = f"[{author}] {old_ps}".strip()
-            encoded = base64.b64encode(
-                json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-            ).decode("ascii")
-            return dedup_key, f"vmess://{encoded}"
-        except Exception:
-            return config, config
-
-    if "#" in config:
-        core, remark = config.split("#", 1)
-        tagged_remark = f"{urllib.parse.quote(f'[{author}] ')}{remark}"
-        return core, f"{core}#{tagged_remark}"
-    return config, f"{config}#{urllib.parse.quote(f'[{author}]')}"
-
-
-def classify_rf_safe(uri: str) -> tuple[str, str] | None:
+def classify_rf_safe(uri: str) -> tuple[str, str, int] | None:
     """
-    Проверяет, подходит ли конфиг для подключения из РФ без очевидных дыр:
-    - Только VLESS Reality, VLESS TLS, Hysteria2, TUIC, Trojan TLS
-    - Строго запрещён allowInsecure=1 / insecure=1
-    - Запрещены домены/SNI .ru/.by/.ir/.cn и локальные IP
-    Возвращает (proto_badge, hostname) или None.
+    Только DPI-устойчивые протоколы под РФ, без allowInsecure и без .ru/.by/.ir/.cn.
+    Возвращает (proto_badge, hostname, port) или None.
     """
     try:
         u = urllib.parse.urlsplit(uri)
@@ -240,7 +199,6 @@ def classify_rf_safe(uri: str) -> tuple[str, str] | None:
         if not host or not port or not (1 <= port <= 65535):
             return None
 
-        # Отсекаем приватные/локальные IP сразу
         try:
             ip_obj = ipaddress.ip_address(host)
             if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved:
@@ -251,7 +209,6 @@ def classify_rf_safe(uri: str) -> tuple[str, str] | None:
 
         qs = {k.lower(): v[0] for k, v in urllib.parse.parse_qs(u.query, keep_blank_values=True).items()}
 
-        # Строгий запрет allowInsecure
         if qs.get("allowinsecure", "0").lower() in ("1", "true") or qs.get("insecure", "0").lower() in ("1", "true"):
             return None
 
@@ -268,9 +225,9 @@ def classify_rf_safe(uri: str) -> tuple[str, str] | None:
                 pbk = qs.get("pbk", "").strip()
                 if len(pbk) < 32 or not sni:
                     return None
-                return "REALITY", host
+                return "REALITY", host, port
             elif sec == "tls":
-                return "VLESS-TLS", host
+                return "VLESS-TLS", host, port
             return None
 
         elif scheme == "trojan":
@@ -280,17 +237,23 @@ def classify_rf_safe(uri: str) -> tuple[str, str] | None:
             net = qs.get("type", "tcp").lower() or "tcp"
             if net not in ("tcp", "raw", "ws", "grpc", "xhttp", "splithttp", "httpupgrade"):
                 return None
-            return "TROJAN-TLS", host
+            return "TROJAN-TLS", host, port
 
         elif scheme in ("hysteria2", "hy2"):
-            return "HY2", host
+            return "HY2", host, port
 
         elif scheme == "tuic":
-            return "TUIC", host
+            return "TUIC", host, port
 
     except Exception:
         return None
     return None
+
+
+def tag_us(uri: str, proto: str, author: str) -> str:
+    core = uri.split("#", 1)[0]
+    label = f"🇺🇸 US | {proto} | {author}"
+    return f"{core}#{urllib.parse.quote(label)}"
 
 
 def load_us_geoip(csv_path: str) -> tuple[list[int], list[int]]:
@@ -373,71 +336,51 @@ def process_repo(label: str, repo: str) -> tuple[str, str, int, list[str], str]:
 
 
 def main():
-    socket.setdefaulttimeout(2.5)
+    socket.setdefaulttimeout(2.0)
     us_starts, us_ends = load_us_geoip(GEOIP_CSV)
     print(f"Loaded {len(us_starts)} US GeoIP ranges")
 
-    seen_global: set[str] = set()
-    final_configs: list[str] = []
+    seen_core: set[str] = set()
     rf_candidates: list[dict] = []
-    report_rows: list[tuple[str, str, str, int, int, int]] = []
+    repo_stats: dict[str, dict] = {}
 
     for label, repo in REPOS:
         _, _, files_cnt, raw_configs, status = process_repo(label, repo)
-        added = 0
+        rf_added = 0
         for cfg in raw_configs:
-            key, tagged = normalize_and_tag(cfg, label)
-            if key in seen_global:
+            core = cfg.split("#", 1)[0]
+            if core in seen_core:
                 continue
-            seen_global.add(key)
-            final_configs.append(tagged)
-            added += 1
-
             rf_info = classify_rf_safe(cfg)
-            if rf_info:
-                proto_badge, host = rf_info
-                rf_candidates.append({
-                    "uri": cfg,
-                    "tagged": tagged,
-                    "proto": proto_badge,
-                    "host": host,
-                    "author": label,
-                })
+            if not rf_info:
+                continue
+            seen_core.add(core)
+            proto_badge, host, port = rf_info
+            rf_candidates.append({
+                "uri": cfg,
+                "tagged": tag_us(cfg, proto_badge, label),
+                "proto": proto_badge,
+                "host": host,
+                "port": port,
+                "author": label,
+            })
+            rf_added += 1
 
-            if MAX_PER_AUTHOR > 0 and added >= MAX_PER_AUTHOR:
-                break
+        repo_stats[label] = {
+            "repo": repo,
+            "status": status,
+            "files": files_cnt,
+            "rf_unique": rf_added,
+            "us_geoip": 0,
+        }
+        print(f"[{status.upper()}] {label}: files={files_cnt}, rf_unique={rf_added}")
 
-        report_rows.append((label, repo, status, files_cnt, len(raw_configs), added))
-        print(f"[{status.upper()}] {label} ({repo}): files={files_cnt}, raw={len(raw_configs)}, unique_added={added}")
-
-    # 1. Записываем all_configs.txt с защитой от лимита GitHub 100 МБ
-    all_title = base64.b64encode("All 50 Authors VPN".encode("utf-8")).decode("ascii")
-    all_header = [
-        f"#profile-title: base64:{all_title}",
-        "#profile-update-interval: 3",
-        "#subscription-userinfo: upload=0; download=0; total=10737418240000000; expire=0",
-    ]
-    written_all = 0
-    total_bytes = 0
-    with open("all_configs.txt", "w", encoding="utf-8") as f:
-        for ln in all_header:
-            b = (ln + "\n").encode("utf-8")
-            f.write(ln + "\n")
-            total_bytes += len(b)
-        for ln in final_configs:
-            b = (ln + "\n").encode("utf-8")
-            if total_bytes + len(b) > MAX_ALL_FILE_BYTES:
-                break
-            f.write(ln + "\n")
-            total_bytes += len(b)
-            written_all += 1
-
-    # 2. Резолвим хосты RF-safe кандидатов и фильтруем по реальному GeoIP = US
+    # Резолвим уникальные хосты и оставляем СТРОГО США (всё остальное вырезается)
     unique_hosts = list({c["host"] for c in rf_candidates})
-    print(f"\nRF-safe configs: {len(rf_candidates)} | Unique hosts to GeoIP-check: {len(unique_hosts)}")
+    print(f"\nRF-safe unique configs: {len(rf_candidates)} | Unique hosts to GeoIP-check: {len(unique_hosts)}")
 
     host_ip_map: dict[str, str | None] = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=100) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=150) as pool:
         futs = {pool.submit(resolve_host_ipv4, h): h for h in unique_hosts}
         for f in concurrent.futures.as_completed(futs):
             h = futs[f]
@@ -452,11 +395,12 @@ def main():
         if ip_str and is_us_ipv4(ip_str, us_starts, us_ends):
             c["entry_ip"] = ip_str
             us_candidates.append(c)
+            repo_stats[c["author"]]["us_geoip"] += 1
 
     us_candidates.sort(key=lambda x: PROTO_PRIORITY.get(x["proto"], 9))
-    print(f"GeoIP-US + RF-safe configs: {len(us_candidates)}")
+    print(f"STRICT US-ONLY + RF-safe configs: {len(us_candidates)}")
 
-    us_all_title = base64.b64encode("US All RF-Safe VPN".encode("utf-8")).decode("ascii")
+    us_all_title = base64.b64encode("🇺🇸 US All RF-Safe (Unverified)".encode("utf-8")).decode("ascii")
     us_all_header = [
         f"#profile-title: base64:{us_all_title}",
         "#profile-update-interval: 3",
@@ -468,48 +412,39 @@ def main():
     with open("us_candidates.json", "w", encoding="utf-8") as f:
         json.dump(us_candidates, f, ensure_ascii=False)
 
-    # 3. Генерируем README.md
     now_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    active_authors = sum(1 for row in report_rows if row[5] > 0)
+    active_us_authors = sum(1 for st in repo_stats.values() if st["us_geoip"] > 0)
     lines = [
-        "# All VPN Configs Subscription (50 Authors + US RF-Safe Verified)",
+        "# 🇺🇸 US-Only VPN Subscription (50 Authors, RF-Safe)",
         "",
         f"Последнее обновление: **{now_utc}**",
-        f"Активных источников: **{active_authors} / {len(REPOS)}**",
-        f"Всего уникальных конфигов: **{len(final_configs)}** (в `all_configs.txt` записано: **{written_all}**)",
-        f"Кандидатов США (GeoIP=US + протоколы под РФ, без allowInsecure): **{len(us_candidates)}**",
+        f"Источников с US-серверами: **{active_us_authors} / {len(REPOS)}**",
+        f"Все страны кроме США вырезаны полностью.",
         "",
-        "## Ссылки для v2rayNG",
+        "## Главная ссылка для v2rayNG (только живые США, проверено через Xray/sing-box)",
         "",
-        "### 1. США — живая проверка выхода в US + протоколы под РФ (Рекомендуется)",
         "```",
-        "https://raw.githubusercontent.com/Egor09390/all-vpn-sub/main/us_rf_verified.txt",
+        "https://raw.githubusercontent.com/Egor09390/all-vpn-sub/main/us_only.txt",
         "```",
         "",
-        "### 2. США — полный пул (GeoIP=US + протоколы под РФ, без живого отсева)",
+        "## Резервная ссылка (все US-серверы по GeoIP, без живого отсева)",
+        "",
         "```",
         "https://raw.githubusercontent.com/Egor09390/all-vpn-sub/main/us_rf_all.txt",
         "```",
         "",
-        "### 3. Все 50 авторов (все страны и протоколы)",
-        "```",
-        "https://raw.githubusercontent.com/Egor09390/all-vpn-sub/main/all_configs.txt",
-        "```",
-        "",
         "<!-- VERIFY_STATS -->",
         "",
-        "## Статистика по авторам",
+        "## Статистика по 50 авторам (только US-серверы)",
         "",
-        "| Автор | Репозиторий | Статус | Файлов | Найдено строк | Уникальных |",
-        "|---|---|---|---:|---:|---:|",
+        "| Автор | Репозиторий | Статус | RF-протоколы | США (GeoIP) |",
+        "|---|---|---|---:|---:|",
     ]
-    for label, repo, status, fcnt, rcnt, acnt in report_rows:
-        lines.append(f"| {label} | `{repo}` | {status} | {fcnt} | {rcnt} | {acnt} |")
+    for label, st in repo_stats.items():
+        lines.append(f"| {label} | `{st['repo']}` | {st['status']} | {st['rf_unique']} | {st['us_geoip']} |")
 
     with open("README.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-
-    print(f"\nDONE merge.py | all_configs.txt={total_bytes / (1024 * 1024):.2f} MB | us_rf_all={len(us_candidates)}")
 
 
 if __name__ == "__main__":

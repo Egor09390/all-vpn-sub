@@ -5,6 +5,7 @@ import datetime
 import ipaddress
 import json
 import os
+import re
 import socket
 import subprocess
 import tempfile
@@ -18,9 +19,20 @@ SINGBOX_BIN = os.environ.get("SINGBOX_BIN", "./sing-box")
 GEOIP_CSV = os.environ.get("GEOIP_CSV", "geolite2-country-ipv4.csv")
 TRACE_URL = "https://www.cloudflare.com/cdn-cgi/trace"
 
-# Максимум кандидатов для живой проверки за один запуск (укладывается в ~3-4 минуты)
-MAX_TEST_CANDIDATES = 3600
-REQUEST_TIMEOUT = 6.0
+MAX_LIVE_XRAY = 1500
+MAX_LIVE_SINGBOX = 400
+TCP_TIMEOUT = 1.5
+REQUEST_TIMEOUT = 4.5
+
+UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+PBK_RE = re.compile(r"^[A-Za-z0-9_-]{42,44}={0,2}$")
+HEX_RE = re.compile(r"^[0-9a-fA-F]{0,16}$")
+
+VALID_FLOWS = {"", "xtls-rprx-vision", "xtls-rprx-vision-udp443"}
+VALID_FPS = {
+    "chrome", "firefox", "safari", "ios", "android", "edge",
+    "360", "qq", "random", "randomized", "randomizednoalpn", "unsafe",
+}
 
 PROTO_PRIORITY = {
     "REALITY": 0,
@@ -40,10 +52,8 @@ def load_us_geoip(csv_path: str) -> tuple[list[int], list[int]]:
             parts = line.strip().split(",")
             if len(parts) >= 3 and parts[2] == "US":
                 try:
-                    s = int(ipaddress.IPv4Address(parts[0]))
-                    e = int(ipaddress.IPv4Address(parts[1]))
-                    starts.append(s)
-                    ends.append(e)
+                    starts.append(int(ipaddress.IPv4Address(parts[0])))
+                    ends.append(int(ipaddress.IPv4Address(parts[1])))
                 except Exception:
                     continue
     pairs = sorted(zip(starts, ends))
@@ -66,7 +76,7 @@ def is_us_ipv4(ip_str: str, starts: list[int], ends: list[int]) -> bool:
 
 def get_runner_ip() -> str:
     try:
-        r = requests.get(TRACE_URL, timeout=10)
+        r = requests.get(TRACE_URL, timeout=8)
         for line in r.text.splitlines():
             if line.startswith("ip="):
                 return line.split("=", 1)[1].strip()
@@ -84,6 +94,19 @@ def parse_trace(text: str) -> dict[str, str]:
     return out
 
 
+def tcp_ping(item: dict) -> tuple[dict, int] | None:
+    ip = item.get("entry_ip")
+    port = item.get("port")
+    if not ip or not port:
+        return None
+    t0 = time.monotonic()
+    try:
+        with socket.create_connection((ip, int(port)), timeout=TCP_TIMEOUT):
+            return item, int((time.monotonic() - t0) * 1000)
+    except OSError:
+        return None
+
+
 def build_xray_outbound(uri: str, tag: str) -> dict | None:
     try:
         u = urllib.parse.urlsplit(uri)
@@ -92,7 +115,7 @@ def build_xray_outbound(uri: str, tag: str) -> dict | None:
         port = u.port
         if not host or not port or not (1 <= port <= 65535):
             return None
-        user_info = urllib.parse.unquote(u.username or "")
+        user_info = urllib.parse.unquote(u.username or "").strip()
         if not user_info:
             return None
         qs = {k.lower(): v[0] for k, v in urllib.parse.parse_qs(u.query, keep_blank_values=True).items()}
@@ -103,7 +126,6 @@ def build_xray_outbound(uri: str, tag: str) -> dict | None:
         if sec not in ("reality", "tls"):
             return None
 
-        # Строгий запрет insecure
         if qs.get("allowinsecure", "0").lower() in ("1", "true") or qs.get("insecure", "0").lower() in ("1", "true"):
             return None
 
@@ -115,19 +137,32 @@ def build_xray_outbound(uri: str, tag: str) -> dict | None:
         if net not in ("tcp", "ws", "grpc", "xhttp", "httpupgrade"):
             return None
 
-        sni = qs.get("sni", "") or qs.get("peer", "") or qs.get("host", "") or host
-        fp = qs.get("fp", "") or "chrome"
+        sni = (qs.get("sni", "") or qs.get("peer", "") or qs.get("host", "") or host).strip()
+        if not sni or " " in sni:
+            return None
+
+        fp = (qs.get("fp", "") or "chrome").strip().lower()
+        if fp not in VALID_FPS:
+            fp = "chrome"
+
         alpn_raw = qs.get("alpn", "")
-        alpn = [a.strip() for a in alpn_raw.split(",") if a.strip()] if alpn_raw else None
+        alpn = [a.strip() for a in alpn_raw.split(",") if a.strip() in ("h2", "http/1.1", "h3")] if alpn_raw else None
 
         stream: dict = {"network": net, "security": sec}
 
         if sec == "reality":
             pbk = qs.get("pbk", "").strip()
-            if len(pbk) < 32:
+            if not PBK_RE.match(pbk):
+                return None
+            # Проверяем что pbk декодируется в 32 байта
+            try:
+                raw_pbk = base64.urlsafe_b64decode(pbk + "=" * (-len(pbk) % 4))
+                if len(raw_pbk) != 32:
+                    return None
+            except Exception:
                 return None
             sid = qs.get("sid", "").strip()
-            if sid and (len(sid) > 16 or any(c not in "0123456789abcdefABCDEF" for c in sid)):
+            if not HEX_RE.match(sid) or len(sid) % 2 != 0:
                 return None
             stream["realitySettings"] = {
                 "serverName": sni,
@@ -147,7 +182,7 @@ def build_xray_outbound(uri: str, tag: str) -> dict | None:
             stream["tlsSettings"] = tls_cfg
 
         path = urllib.parse.unquote(qs.get("path", "") or "/")
-        hdr_host = qs.get("host", "")
+        hdr_host = qs.get("host", "").strip()
         if net == "ws":
             ws_cfg: dict = {"path": path}
             if hdr_host:
@@ -160,7 +195,10 @@ def build_xray_outbound(uri: str, tag: str) -> dict | None:
                 "multiMode": qs.get("mode", "").lower() == "multi",
             }
         elif net == "xhttp":
-            xh_cfg: dict = {"path": path, "mode": qs.get("mode", "") or "auto"}
+            xh_mode = qs.get("mode", "").lower()
+            if xh_mode not in ("auto", "packet-up", "stream-up", "stream-one"):
+                xh_mode = "auto"
+            xh_cfg: dict = {"path": path, "mode": xh_mode}
             if hdr_host:
                 xh_cfg["host"] = hdr_host
             stream["xhttpSettings"] = xh_cfg
@@ -171,13 +209,17 @@ def build_xray_outbound(uri: str, tag: str) -> dict | None:
             stream["httpupgradeSettings"] = hu_cfg
 
         if scheme == "vless":
-            user_obj: dict = {
-                "id": user_info,
-                "encryption": qs.get("encryption", "") or "none",
-            }
+            if not UUID_RE.match(user_info):
+                return None
+            enc = qs.get("encryption", "") or "none"
+            if enc != "none":
+                return None
+            user_obj: dict = {"id": user_info, "encryption": "none"}
             flow = qs.get("flow", "").strip()
-            if flow and net == "tcp":
+            if flow in VALID_FLOWS and flow and net == "tcp":
                 user_obj["flow"] = flow
+            elif flow and flow not in VALID_FLOWS:
+                return None
             return {
                 "tag": tag,
                 "protocol": "vless",
@@ -209,9 +251,9 @@ def build_singbox_outbound(uri: str, tag: str) -> dict | None:
         if qs.get("allowinsecure", "0").lower() in ("1", "true") or qs.get("insecure", "0").lower() in ("1", "true"):
             return None
 
-        sni = qs.get("sni", "") or qs.get("peer", "") or host
-        alpn_raw = qs.get("alpn", "")
-        alpn = [a.strip() for a in alpn_raw.split(",") if a.strip()] if alpn_raw else None
+        sni = (qs.get("sni", "") or qs.get("peer", "") or host).strip()
+        if not sni or " " in sni:
+            return None
 
         if scheme in ("hysteria2", "hy2"):
             auth = urllib.parse.unquote(u.username or "")
@@ -238,16 +280,13 @@ def build_singbox_outbound(uri: str, tag: str) -> dict | None:
             return out
 
         elif scheme == "tuic":
-            uuid_str = urllib.parse.unquote(u.username or "")
+            uuid_str = urllib.parse.unquote(u.username or "").strip()
             password = urllib.parse.unquote(u.password or "")
-            if not uuid_str:
+            if not UUID_RE.match(uuid_str):
                 return None
-            tls_obj: dict = {
-                "enabled": True,
-                "server_name": sni,
-                "insecure": False,
-                "alpn": alpn or ["h3"],
-            }
+            cc = qs.get("congestion_control", "").lower()
+            if cc not in ("cubic", "new_reno", "bbr"):
+                cc = "bbr"
             return {
                 "type": "tuic",
                 "tag": tag,
@@ -255,22 +294,27 @@ def build_singbox_outbound(uri: str, tag: str) -> dict | None:
                 "server_port": port,
                 "uuid": uuid_str,
                 "password": password,
-                "congestion_control": qs.get("congestion_control", "") or "bbr",
-                "tls": tls_obj,
+                "congestion_control": cc,
+                "tls": {
+                    "enabled": True,
+                    "server_name": sni,
+                    "insecure": False,
+                    "alpn": ["h3"],
+                },
             }
     except Exception:
         return None
     return None
 
 
-def wait_port(port: int, timeout: float = 3.0) -> bool:
+def wait_port(port: int, timeout: float = 2.0) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         try:
-            with socket.create_connection(("127.0.0.1", port), timeout=0.2):
+            with socket.create_connection(("127.0.0.1", port), timeout=0.15):
                 return True
         except OSError:
-            time.sleep(0.05)
+            time.sleep(0.04)
     return False
 
 
@@ -295,13 +339,11 @@ def test_single_port(item: dict, port: int, runner_ip: str, us_starts: list[int]
             return None
         if not tls_ver.startswith("TLS"):
             return None
-        # Двойная проверка IPv4 по локальной базе GeoLite2
         try:
             ipaddress.IPv4Address(exit_ip)
             if not is_us_ipv4(exit_ip, us_starts, us_ends):
                 return None
         except ipaddress.AddressValueError:
-            # IPv6 — доверяем loc=US от Cloudflare
             pass
 
         result = dict(item)
@@ -320,6 +362,7 @@ def run_batch(
     runner_ip: str,
     us_starts: list[int],
     us_ends: list[int],
+    depth: int = 0,
 ) -> list[dict]:
     if not batch:
         return []
@@ -328,14 +371,16 @@ def run_batch(
     if not os.path.exists(bin_path):
         return []
 
-    if engine == "xray":
-        inbounds = []
-        outbounds = []
-        rules = []
-        for idx, (_, out_obj) in enumerate(batch):
-            port = base_port + idx
-            in_tag = f"in_{idx}"
-            out_tag = out_obj["tag"]
+    inbounds = []
+    outbounds = []
+    rules = []
+    for idx, (_, out_obj) in enumerate(batch):
+        port = base_port + idx
+        in_tag = f"in_{idx}"
+        out_copy = dict(out_obj)
+        out_copy["tag"] = f"out_{idx}"
+        outbounds.append(out_copy)
+        if engine == "xray":
             inbounds.append({
                 "tag": in_tag,
                 "listen": "127.0.0.1",
@@ -343,38 +388,20 @@ def run_batch(
                 "protocol": "socks",
                 "settings": {"udp": True},
             })
-            outbounds.append(out_obj)
-            rules.append({"type": "field", "inboundTag": [in_tag], "outboundTag": out_tag})
-        cfg = {
-            "log": {"loglevel": "none"},
-            "inbounds": inbounds,
-            "outbounds": outbounds,
-            "routing": {"rules": rules},
-        }
-        cmd_args = [bin_path, "run", "-c"]
-    else:
-        inbounds = []
-        outbounds = []
-        rules = []
-        for idx, (_, out_obj) in enumerate(batch):
-            port = base_port + idx
-            in_tag = f"in_{idx}"
-            out_tag = out_obj["tag"]
+            rules.append({"type": "field", "inboundTag": [in_tag], "outboundTag": f"out_{idx}"})
+        else:
             inbounds.append({
                 "type": "socks",
                 "tag": in_tag,
                 "listen": "127.0.0.1",
                 "listen_port": port,
             })
-            outbounds.append(out_obj)
-            rules.append({"inbound": [in_tag], "action": "route", "outbound": out_tag})
-        cfg = {
-            "log": {"level": "fatal"},
-            "inbounds": inbounds,
-            "outbounds": outbounds,
-            "route": {"rules": rules},
-        }
-        cmd_args = [bin_path, "run", "-c"]
+            rules.append({"inbound": [in_tag], "action": "route", "outbound": f"out_{idx}"})
+
+    if engine == "xray":
+        cfg = {"log": {"loglevel": "none"}, "inbounds": inbounds, "outbounds": outbounds, "routing": {"rules": rules}}
+    else:
+        cfg = {"log": {"level": "fatal"}, "inbounds": inbounds, "outbounds": outbounds, "route": {"rules": rules}}
 
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
         json.dump(cfg, tf)
@@ -383,29 +410,28 @@ def run_batch(
     proc = None
     try:
         proc = subprocess.Popen(
-            cmd_args + [cfg_path],
+            [bin_path, "run", "-c", cfg_path],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
             text=True,
         )
-        if not wait_port(base_port, timeout=3.5):
-            # Процесс не поднялся (вероятно 1 битый конфиг в пачке) — делим пополам
+        if not wait_port(base_port, timeout=2.2):
             err_msg = ""
             if proc.poll() is not None and proc.stderr:
-                err_msg = proc.stderr.read()[:250].strip()
+                err_msg = proc.stderr.read()[:200].strip()
             proc.kill()
             proc.wait()
-            if len(batch) <= 10:
-                if err_msg:
-                    print(f"[{engine}] skip small broken batch ({len(batch)}): {err_msg}")
+            if len(batch) <= 25 or depth >= 2:
+                print(f"[{engine}] skip broken batch (size={len(batch)}): {err_msg}")
                 return []
             mid = len(batch) // 2
-            left = run_batch(engine, batch[:mid], base_port, runner_ip, us_starts, us_ends)
-            right = run_batch(engine, batch[mid:], base_port, runner_ip, us_starts, us_ends)
-            return left + right
+            return (
+                run_batch(engine, batch[:mid], base_port, runner_ip, us_starts, us_ends, depth + 1)
+                + run_batch(engine, batch[mid:], base_port, runner_ip, us_starts, us_ends, depth + 1)
+            )
 
         verified = []
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(batch), 120)) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(batch), 150)) as pool:
             futs = [
                 pool.submit(test_single_port, item, base_port + idx, runner_ip, us_starts, us_ends)
                 for idx, (item, _) in enumerate(batch)
@@ -419,7 +445,7 @@ def run_batch(
         if proc and proc.poll() is None:
             proc.terminate()
             try:
-                proc.wait(timeout=2)
+                proc.wait(timeout=1.5)
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
@@ -437,6 +463,7 @@ def retag_verified(uri: str, proto_badge: str, latency_ms: int, author: str, col
 
 
 def main():
+    t_start = time.monotonic()
     if not os.path.exists("us_candidates.json"):
         print("us_candidates.json not found")
         return
@@ -446,82 +473,58 @@ def main():
 
     us_starts, us_ends = load_us_geoip(GEOIP_CSV)
     runner_ip = get_runner_ip()
-    print(f"Runner IP: {runner_ip} | US GeoIP ranges: {len(us_starts)} | Total US RF candidates: {len(candidates)}")
+    print(f"Runner IP: {runner_ip} | Total GeoIP-US RF candidates: {len(candidates)}")
 
-    # Выбираем разнообразный пул до MAX_TEST_CANDIDATES (приоритет: REALITY -> HY2 -> TUIC -> VLESS-TLS -> TROJAN-TLS,
-    # равномерно по авторам через round-robin внутри каждого тира)
-    by_tier_author: dict[int, dict[str, list[dict]]] = {}
-    for c in candidates:
-        tier = PROTO_PRIORITY.get(c["proto"], 9)
-        by_tier_author.setdefault(tier, {}).setdefault(c["author"], []).append(c)
+    tcp_candidates = [c for c in candidates if c["uri"].startswith(("vless://", "trojan://"))]
+    udp_candidates = [c for c in candidates if c["uri"].startswith(("hysteria2://", "hy2://", "tuic://"))]
 
-    selected: list[dict] = []
-    for tier in sorted(by_tier_author.keys()):
-        buckets = by_tier_author[tier]
-        authors = list(buckets.keys())
-        idx_map = {a: 0 for a in authors}
-        while len(selected) < MAX_TEST_CANDIDATES:
-            progressed = False
-            for a in authors:
-                pos = idx_map[a]
-                if pos < len(buckets[a]):
-                    selected.append(buckets[a][pos])
-                    idx_map[a] = pos + 1
-                    progressed = True
-                    if len(selected) >= MAX_TEST_CANDIDATES:
-                        break
-            if not progressed:
-                break
+    # Шаг 1: Быстрый TCP pre-check по всем TCP-кандидатам США (отсекает мёртвые порты за ~5-10 сек)
+    tcp_alive: list[tuple[dict, int]] = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=300) as pool:
+        for res in pool.map(tcp_ping, tcp_candidates):
+            if res:
+                tcp_alive.append(res)
 
-    print(f"Selected {len(selected)} candidates for live verification")
+    tcp_alive.sort(key=lambda x: (PROTO_PRIORITY.get(x[0]["proto"], 9), x[1]))
+    print(f"TCP pre-check done in {time.monotonic() - t_start:.1f}s: {len(tcp_alive)}/{len(tcp_candidates)} TCP ports alive | UDP candidates: {len(udp_candidates)}")
 
+    # Строим валидные outbound-конфиги
     xray_items: list[tuple[dict, dict]] = []
+    for idx, (item, _) in enumerate(tcp_alive):
+        if len(xray_items) >= MAX_LIVE_XRAY:
+            break
+        out = build_xray_outbound(item["uri"], f"out_{idx}")
+        if out:
+            xray_items.append((item, out))
+
     sb_items: list[tuple[dict, dict]] = []
+    for idx, item in enumerate(udp_candidates):
+        if len(sb_items) >= MAX_LIVE_SINGBOX:
+            break
+        out = build_singbox_outbound(item["uri"], f"out_{idx}")
+        if out:
+            sb_items.append((item, out))
 
-    for idx, item in enumerate(selected):
-        uri = item["uri"]
-        if uri.startswith(("vless://", "trojan://")):
-            out = build_xray_outbound(uri, f"out_{idx}")
-            if out:
-                xray_items.append((item, out))
-        elif uri.startswith(("hysteria2://", "hy2://", "tuic://")):
-            out = build_singbox_outbound(uri, f"out_{idx}")
-            if out:
-                sb_items.append((item, out))
-
-    print(f"Built configs -> xray: {len(xray_items)}, sing-box: {len(sb_items)}")
+    print(f"Valid configs to live-test -> xray: {len(xray_items)}, sing-box: {len(sb_items)}")
 
     live_results: list[dict] = []
 
-    XRAY_BATCH = 120
+    XRAY_BATCH = 150
     for i in range(0, len(xray_items), XRAY_BATCH):
         chunk = xray_items[i : i + XRAY_BATCH]
-        # Переназначаем теги внутри батча для чистоты
-        reindexed = []
-        for j, (item, out) in enumerate(chunk):
-            out_copy = dict(out)
-            out_copy["tag"] = f"out_{j}"
-            reindexed.append((item, out_copy))
-        res = run_batch("xray", reindexed, 22000, runner_ip, us_starts, us_ends)
+        res = run_batch("xray", chunk, 22000, runner_ip, us_starts, us_ends)
         live_results.extend(res)
         print(f"[xray] batch {i // XRAY_BATCH + 1}/{(len(xray_items) + XRAY_BATCH - 1) // XRAY_BATCH}: +{len(res)} live US (total={len(live_results)})")
 
-    SB_BATCH = 80
+    SB_BATCH = 100
     for i in range(0, len(sb_items), SB_BATCH):
         chunk = sb_items[i : i + SB_BATCH]
-        reindexed = []
-        for j, (item, out) in enumerate(chunk):
-            out_copy = dict(out)
-            out_copy["tag"] = f"out_{j}"
-            reindexed.append((item, out_copy))
-        res = run_batch("sing-box", reindexed, 24000, runner_ip, us_starts, us_ends)
+        res = run_batch("sing-box", chunk, 24000, runner_ip, us_starts, us_ends)
         live_results.extend(res)
         print(f"[sing-box] batch {i // SB_BATCH + 1}/{(len(sb_items) + SB_BATCH - 1) // SB_BATCH}: +{len(res)} live US (total={len(live_results)})")
 
-    # Сортируем: приоритет протокола для РФ, затем минимальная задержка
     live_results.sort(key=lambda x: (PROTO_PRIORITY.get(x["proto"], 9), x["latency_ms"]))
 
-    # Дедупликация по ядру URI
     seen_core: set[str] = set()
     final_lines: list[str] = []
     proto_counts: dict[str, int] = {}
@@ -537,36 +540,43 @@ def main():
         proto_counts[item["proto"]] = proto_counts.get(item["proto"], 0) + 1
         author_counts[item["author"]] = author_counts.get(item["author"], 0) + 1
 
-    profile_title = base64.b64encode("US Verified RF-Safe VPN".encode("utf-8")).decode("ascii")
+    profile_title = base64.b64encode("🇺🇸 US Only VPN (RF-Safe)".encode("utf-8")).decode("ascii")
     header = [
         f"#profile-title: base64:{profile_title}",
         "#profile-update-interval: 3",
         "#subscription-userinfo: upload=0; download=0; total=10737418240000000; expire=0",
     ]
-    with open("us_rf_verified.txt", "w", encoding="utf-8") as f:
-        f.write("\n".join(header + final_lines) + "\n")
+    out_text = "\n".join(header + final_lines) + "\n"
+    for fname in ("us_only.txt", "us_rf_verified.txt"):
+        with open(fname, "w", encoding="utf-8") as f:
+            f.write(out_text)
 
     summary = {
-        "tested": len(xray_items) + len(sb_items),
+        "total_geoip_us": len(candidates),
+        "tcp_alive": len(tcp_alive),
+        "live_tested": len(xray_items) + len(sb_items),
         "verified_us": len(final_lines),
         "by_proto": proto_counts,
         "by_author": dict(sorted(author_counts.items(), key=lambda kv: -kv[1])),
+        "elapsed_sec": round(time.monotonic() - t_start, 1),
         "updated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
     with open("verify_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
 
-    # Дописываем живую статистику в README.md
     if os.path.exists("README.md"):
         with open("README.md", "r", encoding="utf-8") as f:
             readme = f.read()
         proto_str = ", ".join(f"**{k}**: {v}" for k, v in sorted(proto_counts.items(), key=lambda kv: PROTO_PRIORITY.get(kv[0], 9)))
         block = (
-            f"\n## Живая проверка США (выходной IP = US, TLS/Reality валиден, без allowInsecure)\n\n"
-            f"- Протестировано кандидатов: **{summary['tested']}**\n"
-            f"- Подтверждено живых US-серверов: **{summary['verified_us']}**\n"
+            f"\n## Итоги живой проверки (только США, выходной IP = US, без allowInsecure)\n\n"
+            f"- Кандидатов США (GeoIP=US + протоколы РФ): **{summary['total_geoip_us']}**\n"
+            f"- Прошли быстрый TCP pre-check: **{summary['tcp_alive']}**\n"
+            f"- Протестировано через Xray / sing-box: **{summary['live_tested']}**\n"
+            f"- **Подтверждено живых US-серверов в подписке:** **{summary['verified_us']}**\n"
             f"- По протоколам: {proto_str or 'нет данных'}\n"
-            f"- Авторов с живыми US-нодами: **{len(author_counts)}**\n"
+            f"- Авторов с живыми US-серверами: **{len(author_counts)}**\n"
+            f"- Время проверки: **{summary['elapsed_sec']} сек**\n"
         )
         readme = readme.replace("<!-- VERIFY_STATS -->", block)
         with open("README.md", "w", encoding="utf-8") as f:

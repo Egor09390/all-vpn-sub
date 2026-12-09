@@ -3,6 +3,7 @@ name: Update VPN Configs
 on:
   push:
     paths:
+      - "sources.json"
       - "merge.py"
       - "verify_us.py"
       - ".github/workflows/update.yml"
@@ -20,7 +21,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -52,18 +53,17 @@ jobs:
           chmod +x sing-box
           ./sing-box version | head -n 2
 
-      - name: Collect US-only RF-safe configs from 50 repos
+      - name: Collect unique US RF-safe servers from 145 authors
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python merge.py
 
-      - name: Fast TCP pre-check + Live verify US exit IP
+      - name: Deep 4-stage VPN tunnel verification (US exit + Google + AWS + 150KB speed)
         run: python verify_us.py
 
       - name: Commit and Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git rm -f --ignore-unmatch all_configs.txt
           git add us_only.txt us_rf_verified.txt us_rf_all.txt verify_summary.json README.md
-          git diff --staged --quiet || (git commit -m "Update US-only RF-safe configs" && git push)
+          git diff --staged --quiet || (git commit -m "Update deep-verified US-only configs (145 authors)" && git push)

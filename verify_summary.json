@@ -1,0 +1,38 @@
+{
+  "total_geoip_us": 12261,
+  "tcp_alive": 9013,
+  "live_tested": 1850,
+  "verified_us": 664,
+  "by_proto": {
+    "REALITY": 645,
+    "HY2": 13,
+    "TUIC": 6
+  },
+  "by_author": {
+    "Au1rxx": 264,
+    "HotDrify": 112,
+    "aneek0": 107,
+    "nikita29a": 76,
+    "looomix": 28,
+    "PulseProxy": 16,
+    "FlareFeed": 16,
+    "barry-far": 11,
+    "kort0881": 6,
+    "OpenRay": 4,
+    "M450ud": 4,
+    "SylphNet": 3,
+    "10ium": 2,
+    "pog7x": 2,
+    "FLAT447": 2,
+    "morpheusadam": 2,
+    "0xRadikal": 2,
+    "lm705-vair": 2,
+    "ALIILAPRO": 1,
+    "R3ZARAHIMI": 1,
+    "Surfboardv2ray": 1,
+    "liMilCo": 1,
+    "MohammadBahemmat": 1
+  },
+  "elapsed_sec": 131.4,
+  "updated_utc": "2026-12-09 16:33 UTC"
+}

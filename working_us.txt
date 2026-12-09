@@ -1,0 +1,5 @@
+#profile-title: base64:8J+HuvCfh7ggVVMgV29ya2luZyBPbmx5
+#profile-update-interval: 24
+#subscription-userinfo: upload=0; download=0; total=10737418240000000; expire=0
+vless://8d87ed9f-5bca-4414-ad98-34ed9ffc7c21@38.76.150.25:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=gateway.icloud.com&fp=chrome&pbk=R8irQvIV58UTtGbhyoIzctvFl9-Q6jW32FjVWffk2CA&sid=b55cf7eaff554a3d&type=tcp&headerType=none#%F0%9F%87%BA%F0%9F%87%B8%20US-1%20%7C%20REALITY%20%7C%20icloud%20%7C%20FlareFeed
+vless://00c97b16-a2a2-4ed8-be63-67ca6a6163d4@113.20.5.153:46977?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.amazon.com&fp=firefox&pbk=RWTIBtxJhuppZnWJWtQqYNlAIwHGPJt5m52lLdMLBB0&type=tcp&headerType=none#%F0%9F%87%BA%F0%9F%87%B8%20US-2%20%7C%20REALITY%20%7C%20amazon%20%7C%20Au1rxx

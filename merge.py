@@ -549,7 +549,7 @@ def main():
         "#subscription-userinfo: upload=0; download=0; total=10737418240000000; expire=0",
     ]
     us_all_lines = [
-        f"{c['uri']}#{urllib.parse.quote(f'🇺🇸 US | {c[\"proto\"]} | {c[\"sni\"]} | {c[\"author\"]}')}"
+        f"{c['uri']}#{urllib.parse.quote('🇺🇸 US | ' + c['proto'] + ' | ' + c['sni'] + ' | ' + c['author'])}"
         for c in us_candidates
     ]
     with open("us_rf_all.txt", "w", encoding="utf-8") as f:

@@ -1,39 +1,39 @@
 {
-  "unique_physical_us_candidates": 6336,
-  "tcp_alive": 3571,
-  "live_tested": 3710,
-  "passed_all_4_stages_raw": 24,
-  "unique_exit_ip_verified_us": 23,
+  "unique_physical_us_candidates": 6320,
+  "tcp_alive": 3573,
+  "live_tested": 3704,
+  "passed_all_4_stages_raw": 23,
+  "unique_exit_ip_verified_us": 22,
   "stage_breakdown": {
-    "fail_exc": 3608,
-    "ok": 24,
-    "fail_s4_slow": 2,
-    "fail_s1_non_us": 38
+    "fail_exc": 3611,
+    "ok": 23,
+    "fail_s1_non_us": 31,
+    "fail_s4_slow": 1
   },
   "by_proto": {
     "REALITY-VISION": 18,
-    "REALITY": 3,
+    "REALITY": 2,
     "TUIC": 1,
     "VLESS-TLS": 1
   },
   "by_author": {
-    "barry-far": 13,
-    "Au1rxx": 4,
-    "pie-with-jam": 2,
+    "barry-far": 9,
+    "Au1rxx": 8,
     "igareck": 2,
-    "Diversan313": 1,
-    "nikita29a": 1
+    "nikita29a": 1,
+    "Pawdroid": 1,
+    "pie-with-jam": 1
   },
   "top_5_sample": [
     {
       "proto": "REALITY-VISION",
-      "entry": "31.56.178.191:443",
-      "exit_ip": "45.39.230.242",
-      "colo": "MCI",
-      "sni": "us-2.nloc.top",
-      "speed_kbs": 671.3,
-      "google_ms": 175,
-      "author": "Diversan313"
+      "entry": "45.144.112.55:443",
+      "exit_ip": "45.144.112.55",
+      "colo": "EWR",
+      "sni": "yahoo.com",
+      "speed_kbs": 616.5,
+      "google_ms": 117,
+      "author": "barry-far"
     },
     {
       "proto": "REALITY-VISION",
@@ -41,39 +41,19 @@
       "exit_ip": "5.161.255.222",
       "colo": "IAD",
       "sni": "www.python.org",
-      "speed_kbs": 667.1,
-      "google_ms": 171,
+      "speed_kbs": 587.5,
+      "google_ms": 124,
       "author": "barry-far"
     },
     {
       "proto": "REALITY-VISION",
-      "entry": "154.40.137.87:443",
-      "exit_ip": "154.40.137.87",
-      "colo": "ORD",
+      "entry": "38.125.120.177:443",
+      "exit_ip": "38.125.120.177",
+      "colo": "EWR",
       "sni": "www.apple.com",
-      "speed_kbs": 602.4,
-      "google_ms": 110,
-      "author": "Au1rxx"
-    },
-    {
-      "proto": "REALITY-VISION",
-      "entry": "147.90.235.217:443",
-      "exit_ip": "147.90.235.85",
-      "colo": "EWR",
-      "sni": "us.milas.top",
-      "speed_kbs": 569.5,
-      "google_ms": 160,
-      "author": "pie-with-jam"
-    },
-    {
-      "proto": "REALITY-VISION",
-      "entry": "159.89.87.21:28190",
-      "exit_ip": "159.89.87.21",
-      "colo": "EWR",
-      "sni": "aws.amazon.com",
-      "speed_kbs": 568.0,
-      "google_ms": 155,
-      "author": "igareck"
+      "speed_kbs": 498.1,
+      "google_ms": 201,
+      "author": "barry-far"
     },
     {
       "proto": "REALITY-VISION",
@@ -81,29 +61,19 @@
       "exit_ip": "148.135.86.162",
       "colo": "LAX",
       "sni": "addons.mozilla.org",
-      "speed_kbs": 525.7,
-      "google_ms": 701,
-      "author": "barry-far"
+      "speed_kbs": 408.3,
+      "google_ms": 837,
+      "author": "igareck"
     },
     {
       "proto": "REALITY-VISION",
-      "entry": "179.254.92.134:443",
-      "exit_ip": "179.254.92.134",
-      "colo": "PHX",
-      "sni": "assets-70.topp-con.xyz",
-      "speed_kbs": 488.5,
-      "google_ms": 177,
-      "author": "nikita29a"
-    },
-    {
-      "proto": "REALITY-VISION",
-      "entry": "45.144.112.55:443",
-      "exit_ip": "45.144.112.55",
-      "colo": "EWR",
-      "sni": "yahoo.com",
-      "speed_kbs": 431.8,
-      "google_ms": 174,
-      "author": "barry-far"
+      "entry": "216.167.97.183:40410",
+      "exit_ip": "204.1.68.178",
+      "colo": "LAX",
+      "sni": "explore.amd.com",
+      "speed_kbs": 339.5,
+      "google_ms": 260,
+      "author": "Au1rxx"
     },
     {
       "proto": "REALITY-VISION",
@@ -111,8 +81,8 @@
       "exit_ip": "23.238.110.6",
       "colo": "LAX",
       "sni": "apple.com",
-      "speed_kbs": 429.5,
-      "google_ms": 192,
+      "speed_kbs": 314.9,
+      "google_ms": 298,
       "author": "barry-far"
     },
     {
@@ -121,11 +91,41 @@
       "exit_ip": "38.76.150.25",
       "colo": "LAX",
       "sni": "gateway.icloud.com",
-      "speed_kbs": 419.4,
-      "google_ms": 209,
+      "speed_kbs": 312.0,
+      "google_ms": 281,
+      "author": "Au1rxx"
+    },
+    {
+      "proto": "REALITY-VISION",
+      "entry": "179.254.92.134:443",
+      "exit_ip": "179.254.92.134",
+      "colo": "PHX",
+      "sni": "assets-70.topp-con.xyz",
+      "speed_kbs": 301.8,
+      "google_ms": 273,
+      "author": "nikita29a"
+    },
+    {
+      "proto": "REALITY-VISION",
+      "entry": "173.249.207.201:443",
+      "exit_ip": "173.249.207.201",
+      "colo": "SJC",
+      "sni": "aws.amazon.com",
+      "speed_kbs": 278.4,
+      "google_ms": 310,
+      "author": "barry-far"
+    },
+    {
+      "proto": "REALITY-VISION",
+      "entry": "82.148.230.249:443",
+      "exit_ip": "82.148.230.249",
+      "colo": "ATL",
+      "sni": "www.apple.com",
+      "speed_kbs": 266.5,
+      "google_ms": 222,
       "author": "Au1rxx"
     }
   ],
-  "elapsed_sec": 154.0,
-  "updated_utc": "2026-12-17 04:05 UTC"
+  "elapsed_sec": 175.7,
+  "updated_utc": "2026-12-17 12:14 UTC"
 }

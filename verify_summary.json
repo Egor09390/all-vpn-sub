@@ -1,12 +1,11 @@
 {
-  "unique_physical_us_candidates": 5410,
-  "tcp_alive": 3261,
-  "live_tested": 3355,
+  "unique_physical_us_candidates": 5432,
+  "tcp_alive": 3264,
+  "live_tested": 3352,
   "passed_all_4_stages_raw": 2,
   "unique_exit_ip_verified_us": 1,
   "stage_breakdown": {
-    "fail_exc": 91,
-    "fail_s1_non_us": 1,
+    "fail_exc": 86,
     "ok": 2
   },
   "by_proto": {
@@ -22,11 +21,11 @@
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 329.0,
-      "google_ms": 284,
+      "speed_kbs": 315.6,
+      "google_ms": 270,
       "author": "kort0881"
     }
   ],
-  "elapsed_sec": 356.0,
-  "updated_utc": "2026-12-24 01:09 UTC"
+  "elapsed_sec": 356.8,
+  "updated_utc": "2026-12-24 09:50 UTC"
 }

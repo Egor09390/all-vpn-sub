@@ -1,4 +1,4 @@
 #profile-title: base64:8J+HuvCfh7ggVVMgRGVlcC1WZXJpZmllZCBWUE4gKDE0NSBBdXRob3JzKQ==
 #profile-update-interval: 3
 #subscription-userinfo: upload=0; download=0; total=10737418240000000; expire=0
-tuic://4aa8b639-21ab-45df-acf3-1b9f9a605e35:alvin9999.com@198.247.70.193:33556?sni=quick2.634570.xyz&congestion_control=cubic&alpn=h3#%F0%9F%87%BA%F0%9F%87%B8%20US-SJC%20%7C%20TUIC%20%7C%20453KB/s%20%7C%20204ms%20%7C%20quick2.634570.xyz%20%7C%20barry-far
+tuic://4aa8b639-21ab-45df-acf3-1b9f9a605e35:alvin9999.com@198.247.70.193:33556?sni=quick2.634570.xyz&congestion_control=cubic&alpn=h3#%F0%9F%87%BA%F0%9F%87%B8%20US-SJC%20%7C%20TUIC%20%7C%20274KB/s%20%7C%20319ms%20%7C%20quick2.634570.xyz%20%7C%20barry-far

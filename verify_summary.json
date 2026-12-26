@@ -1,18 +1,19 @@
 {
-  "unique_physical_us_candidates": 5438,
-  "tcp_alive": 3273,
-  "live_tested": 3367,
+  "unique_physical_us_candidates": 5462,
+  "tcp_alive": 3255,
+  "live_tested": 3349,
   "passed_all_4_stages_raw": 2,
   "unique_exit_ip_verified_us": 1,
   "stage_breakdown": {
-    "fail_exc": 92,
+    "fail_exc": 91,
+    "fail_s1_non_us": 1,
     "ok": 2
   },
   "by_proto": {
     "TUIC": 1
   },
   "by_author": {
-    "barry-far": 1
+    "Surfboardv2ray": 1
   },
   "top_5_sample": [
     {
@@ -21,11 +22,11 @@
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 274.3,
-      "google_ms": 319,
-      "author": "barry-far"
+      "speed_kbs": 386.8,
+      "google_ms": 223,
+      "author": "Surfboardv2ray"
     }
   ],
-  "elapsed_sec": 356.0,
-  "updated_utc": "2026-12-25 18:16 UTC"
+  "elapsed_sec": 357.1,
+  "updated_utc": "2026-12-26 00:54 UTC"
 }

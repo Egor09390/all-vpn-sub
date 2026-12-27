@@ -1,11 +1,12 @@
 {
-  "unique_physical_us_candidates": 5515,
-  "tcp_alive": 3320,
-  "live_tested": 3421,
+  "unique_physical_us_candidates": 5490,
+  "tcp_alive": 3308,
+  "live_tested": 3406,
   "passed_all_4_stages_raw": 2,
   "unique_exit_ip_verified_us": 1,
   "stage_breakdown": {
-    "fail_exc": 99,
+    "fail_exc": 95,
+    "fail_s1_non_us": 1,
     "ok": 2
   },
   "by_proto": {
@@ -21,11 +22,11 @@
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 233.9,
-      "google_ms": 767,
+      "speed_kbs": 315.4,
+      "google_ms": 250,
       "author": "barry-far"
     }
   ],
-  "elapsed_sec": 362.2,
-  "updated_utc": "2026-12-26 17:19 UTC"
+  "elapsed_sec": 358.7,
+  "updated_utc": "2026-12-27 03:48 UTC"
 }

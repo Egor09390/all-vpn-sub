@@ -1,32 +1,54 @@
 {
-  "unique_physical_us_candidates": 5492,
-  "tcp_alive": 3318,
-  "live_tested": 3389,
-  "passed_all_4_stages_raw": 1,
-  "unique_exit_ip_verified_us": 1,
+  "unique_physical_us_candidates": 5512,
+  "tcp_alive": 3322,
+  "live_tested": 3415,
+  "passed_all_4_stages_raw": 4,
+  "unique_exit_ip_verified_us": 3,
   "stage_breakdown": {
-    "fail_exc": 68,
-    "ok": 1,
-    "fail_s4_payload": 2
+    "fail_exc": 89,
+    "ok": 4
   },
   "by_proto": {
-    "HY2": 1
+    "HY2": 2,
+    "TUIC": 1
   },
   "by_author": {
-    "Surfboardv2ray": 1
+    "rekt0ro": 1,
+    "NiREvil": 1,
+    "nikita29a": 1
   },
   "top_5_sample": [
     {
       "proto": "HY2",
-      "entry": "38.49.36.200:443",
-      "exit_ip": "38.49.36.200",
+      "entry": "23.144.4.123:20000",
+      "exit_ip": "23.144.4.123",
       "colo": "LAX",
-      "sni": "cn2-1.biuioi.eu.org",
-      "speed_kbs": 156.1,
-      "google_ms": 139,
-      "author": "Surfboardv2ray"
+      "sni": "f.8800777.xyz",
+      "speed_kbs": 768.9,
+      "google_ms": 81,
+      "author": "rekt0ro"
+    },
+    {
+      "proto": "HY2",
+      "entry": "172.245.247.44:443",
+      "exit_ip": "172.245.247.44",
+      "colo": "ORD",
+      "sni": "3xui.294050.xyz",
+      "speed_kbs": 413.9,
+      "google_ms": 171,
+      "author": "NiREvil"
+    },
+    {
+      "proto": "TUIC",
+      "entry": "198.247.70.193:33556",
+      "exit_ip": "198.247.124.187",
+      "colo": "SJC",
+      "sni": "quick2.634570.xyz",
+      "speed_kbs": 324.0,
+      "google_ms": 262,
+      "author": "nikita29a"
     }
   ],
-  "elapsed_sec": 359.1,
-  "updated_utc": "2026-12-28 10:48 UTC"
+  "elapsed_sec": 358.2,
+  "updated_utc": "2026-12-28 21:59 UTC"
 }

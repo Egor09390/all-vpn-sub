@@ -1,3 +1,4 @@
 #profile-title: base64:8J+HuvCfh7ggVVMgRGVlcC1WZXJpZmllZCBWUE4gKDE0NSBBdXRob3JzKQ==
 #profile-update-interval: 3
 #subscription-userinfo: upload=0; download=0; total=10737418240000000; expire=0
+hysteria2://d5wo6l4OL1XFFKvuPsdgQ1RzA2y5Q3ogsgPtDGzshrU@cn2-1.biuioi.eu.org:443?sni=cn2-1.biuioi.eu.org&obfs=salamander&obfs-password=leFUknfESapoVBKprUHdvzumlf_E7KprhAFwOAsgnGI#%F0%9F%87%BA%F0%9F%87%B8%20US-LAX%20%7C%20HY2%20%7C%20156KB/s%20%7C%20139ms%20%7C%20cn2-1.biuioi.eu.org%20%7C%20Surfboardv2ray

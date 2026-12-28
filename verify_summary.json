@@ -1,16 +1,32 @@
 {
-  "unique_physical_us_candidates": 5470,
-  "tcp_alive": 3280,
-  "live_tested": 3364,
-  "passed_all_4_stages_raw": 0,
-  "unique_exit_ip_verified_us": 0,
+  "unique_physical_us_candidates": 5492,
+  "tcp_alive": 3318,
+  "live_tested": 3389,
+  "passed_all_4_stages_raw": 1,
+  "unique_exit_ip_verified_us": 1,
   "stage_breakdown": {
-    "fail_exc": 82,
+    "fail_exc": 68,
+    "ok": 1,
     "fail_s4_payload": 2
   },
-  "by_proto": {},
-  "by_author": {},
-  "top_5_sample": [],
-  "elapsed_sec": 356.8,
-  "updated_utc": "2026-12-28 00:35 UTC"
+  "by_proto": {
+    "HY2": 1
+  },
+  "by_author": {
+    "Surfboardv2ray": 1
+  },
+  "top_5_sample": [
+    {
+      "proto": "HY2",
+      "entry": "38.49.36.200:443",
+      "exit_ip": "38.49.36.200",
+      "colo": "LAX",
+      "sni": "cn2-1.biuioi.eu.org",
+      "speed_kbs": 156.1,
+      "google_ms": 139,
+      "author": "Surfboardv2ray"
+    }
+  ],
+  "elapsed_sec": 359.1,
+  "updated_utc": "2026-12-28 10:48 UTC"
 }

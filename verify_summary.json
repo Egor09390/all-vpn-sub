@@ -1,16 +1,16 @@
 {
-  "unique_physical_us_candidates": 5472,
-  "tcp_alive": 3275,
-  "live_tested": 3376,
+  "unique_physical_us_candidates": 5470,
+  "tcp_alive": 3280,
+  "live_tested": 3364,
   "passed_all_4_stages_raw": 0,
   "unique_exit_ip_verified_us": 0,
   "stage_breakdown": {
-    "fail_exc": 99,
+    "fail_exc": 82,
     "fail_s4_payload": 2
   },
   "by_proto": {},
   "by_author": {},
   "top_5_sample": [],
-  "elapsed_sec": 360.7,
-  "updated_utc": "2026-12-27 19:28 UTC"
+  "elapsed_sec": 356.8,
+  "updated_utc": "2026-12-28 00:35 UTC"
 }

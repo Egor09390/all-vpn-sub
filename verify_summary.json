@@ -1,11 +1,11 @@
 {
-  "unique_physical_us_candidates": 5491,
-  "tcp_alive": 3296,
-  "live_tested": 3396,
+  "unique_physical_us_candidates": 5472,
+  "tcp_alive": 3290,
+  "live_tested": 3376,
   "passed_all_4_stages_raw": 4,
   "unique_exit_ip_verified_us": 3,
   "stage_breakdown": {
-    "fail_exc": 96,
+    "fail_exc": 82,
     "ok": 4
   },
   "by_proto": {
@@ -13,7 +13,7 @@
     "TUIC": 1
   },
   "by_author": {
-    "Diversan313": 1,
+    "mheidari98": 1,
     "NiREvil": 1,
     "nikita29a": 1
   },
@@ -24,9 +24,9 @@
       "exit_ip": "23.144.4.123",
       "colo": "LAX",
       "sni": "f.8800777.xyz",
-      "speed_kbs": 460.4,
-      "google_ms": 147,
-      "author": "Diversan313"
+      "speed_kbs": 462.9,
+      "google_ms": 138,
+      "author": "mheidari98"
     },
     {
       "proto": "HY2",
@@ -34,8 +34,8 @@
       "exit_ip": "172.245.247.44",
       "colo": "ORD",
       "sni": "3xui.294050.xyz",
-      "speed_kbs": 315.4,
-      "google_ms": 113,
+      "speed_kbs": 227.9,
+      "google_ms": 415,
       "author": "NiREvil"
     },
     {
@@ -44,11 +44,11 @@
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 237.8,
-      "google_ms": 686,
+      "speed_kbs": 147.4,
+      "google_ms": 325,
       "author": "nikita29a"
     }
   ],
-  "elapsed_sec": 357.4,
-  "updated_utc": "2026-12-29 05:32 UTC"
+  "elapsed_sec": 356.7,
+  "updated_utc": "2026-12-29 14:26 UTC"
 }

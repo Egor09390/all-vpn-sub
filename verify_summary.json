@@ -1,20 +1,19 @@
 {
-  "unique_physical_us_candidates": 5472,
-  "tcp_alive": 3290,
-  "live_tested": 3376,
-  "passed_all_4_stages_raw": 4,
-  "unique_exit_ip_verified_us": 3,
+  "unique_physical_us_candidates": 5479,
+  "tcp_alive": 3295,
+  "live_tested": 3381,
+  "passed_all_4_stages_raw": 3,
+  "unique_exit_ip_verified_us": 2,
   "stage_breakdown": {
-    "fail_exc": 82,
-    "ok": 4
+    "fail_exc": 83,
+    "ok": 3
   },
   "by_proto": {
-    "HY2": 2,
+    "HY2": 1,
     "TUIC": 1
   },
   "by_author": {
-    "mheidari98": 1,
-    "NiREvil": 1,
+    "pie-with-jam": 1,
     "nikita29a": 1
   },
   "top_5_sample": [
@@ -24,19 +23,9 @@
       "exit_ip": "23.144.4.123",
       "colo": "LAX",
       "sni": "f.8800777.xyz",
-      "speed_kbs": 462.9,
-      "google_ms": 138,
-      "author": "mheidari98"
-    },
-    {
-      "proto": "HY2",
-      "entry": "172.245.247.44:443",
-      "exit_ip": "172.245.247.44",
-      "colo": "ORD",
-      "sni": "3xui.294050.xyz",
-      "speed_kbs": 227.9,
-      "google_ms": 415,
-      "author": "NiREvil"
+      "speed_kbs": 597.5,
+      "google_ms": 113,
+      "author": "pie-with-jam"
     },
     {
       "proto": "TUIC",
@@ -44,11 +33,11 @@
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 147.4,
-      "google_ms": 325,
+      "speed_kbs": 285.1,
+      "google_ms": 359,
       "author": "nikita29a"
     }
   ],
-  "elapsed_sec": 356.7,
-  "updated_utc": "2026-12-29 14:26 UTC"
+  "elapsed_sec": 356.3,
+  "updated_utc": "2026-12-29 21:48 UTC"
 }

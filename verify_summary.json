@@ -1,11 +1,11 @@
 {
-  "unique_physical_us_candidates": 5479,
-  "tcp_alive": 3295,
-  "live_tested": 3381,
+  "unique_physical_us_candidates": 5516,
+  "tcp_alive": 3315,
+  "live_tested": 3414,
   "passed_all_4_stages_raw": 3,
   "unique_exit_ip_verified_us": 2,
   "stage_breakdown": {
-    "fail_exc": 83,
+    "fail_exc": 96,
     "ok": 3
   },
   "by_proto": {
@@ -23,8 +23,8 @@
       "exit_ip": "23.144.4.123",
       "colo": "LAX",
       "sni": "f.8800777.xyz",
-      "speed_kbs": 597.5,
-      "google_ms": 113,
+      "speed_kbs": 446.7,
+      "google_ms": 148,
       "author": "pie-with-jam"
     },
     {
@@ -33,11 +33,11 @@
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 285.1,
-      "google_ms": 359,
+      "speed_kbs": 256.7,
+      "google_ms": 329,
       "author": "nikita29a"
     }
   ],
-  "elapsed_sec": 356.3,
-  "updated_utc": "2026-12-29 21:48 UTC"
+  "elapsed_sec": 359.1,
+  "updated_utc": "2026-12-30 04:29 UTC"
 }

@@ -1,31 +1,31 @@
 {
-  "unique_physical_us_candidates": 5545,
-  "tcp_alive": 3342,
-  "live_tested": 3433,
+  "unique_physical_us_candidates": 5576,
+  "tcp_alive": 3362,
+  "live_tested": 3449,
   "passed_all_4_stages_raw": 2,
   "unique_exit_ip_verified_us": 1,
   "stage_breakdown": {
-    "fail_exc": 89,
+    "fail_exc": 85,
     "ok": 2
   },
   "by_proto": {
     "TUIC": 1
   },
   "by_author": {
-    "nikita29a": 1
+    "kort0881": 1
   },
   "top_5_sample": [
     {
       "proto": "TUIC",
-      "entry": "198.247.70.193:33556",
+      "entry": "198.247.124.153:33556",
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 484.8,
-      "google_ms": 195,
-      "author": "nikita29a"
+      "speed_kbs": 322.8,
+      "google_ms": 325,
+      "author": "kort0881"
     }
   ],
-  "elapsed_sec": 363.1,
-  "updated_utc": "2026-12-31 01:39 UTC"
+  "elapsed_sec": 371.8,
+  "updated_utc": "2026-12-31 10:08 UTC"
 }

@@ -1,11 +1,11 @@
 {
-  "unique_physical_us_candidates": 5502,
-  "tcp_alive": 3294,
-  "live_tested": 3383,
+  "unique_physical_us_candidates": 5545,
+  "tcp_alive": 3342,
+  "live_tested": 3433,
   "passed_all_4_stages_raw": 2,
   "unique_exit_ip_verified_us": 1,
   "stage_breakdown": {
-    "fail_exc": 87,
+    "fail_exc": 89,
     "ok": 2
   },
   "by_proto": {
@@ -21,11 +21,11 @@
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 273.3,
-      "google_ms": 300,
+      "speed_kbs": 484.8,
+      "google_ms": 195,
       "author": "nikita29a"
     }
   ],
-  "elapsed_sec": 356.9,
-  "updated_utc": "2026-12-30 21:07 UTC"
+  "elapsed_sec": 363.1,
+  "updated_utc": "2026-12-31 01:39 UTC"
 }

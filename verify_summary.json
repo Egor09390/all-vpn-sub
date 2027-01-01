@@ -1,31 +1,76 @@
 {
-  "unique_physical_us_candidates": 5576,
-  "tcp_alive": 3362,
-  "live_tested": 3449,
-  "passed_all_4_stages_raw": 2,
-  "unique_exit_ip_verified_us": 1,
+  "unique_physical_us_candidates": 5701,
+  "tcp_alive": 3482,
+  "live_tested": 3578,
+  "passed_all_4_stages_raw": 7,
+  "unique_exit_ip_verified_us": 5,
   "stage_breakdown": {
-    "fail_exc": 85,
-    "ok": 2
+    "fail_exc": 88,
+    "ok": 7,
+    "fail_s4_payload": 1
   },
   "by_proto": {
+    "HY2": 4,
     "TUIC": 1
   },
   "by_author": {
-    "kort0881": 1
+    "looomix": 2,
+    "sakha1370": 1,
+    "HotDrify": 1,
+    "nikita29a": 1
   },
   "top_5_sample": [
     {
+      "proto": "HY2",
+      "entry": "198.104.121.78:8443",
+      "exit_ip": "198.104.121.78",
+      "colo": "LAX",
+      "sni": "us.bubulf.xyz",
+      "speed_kbs": 480.1,
+      "google_ms": 142,
+      "author": "sakha1370"
+    },
+    {
+      "proto": "HY2",
+      "entry": "107.172.234.224:61005",
+      "exit_ip": "107.172.234.224",
+      "colo": "SJC",
+      "sni": "www.fangxiaobai123.xyz",
+      "speed_kbs": 333.6,
+      "google_ms": 671,
+      "author": "looomix"
+    },
+    {
+      "proto": "HY2",
+      "entry": "23.94.208.69:443",
+      "exit_ip": "23.94.208.69",
+      "colo": "SJC",
+      "sni": "hy2.mm22.top",
+      "speed_kbs": 202.9,
+      "google_ms": 523,
+      "author": "looomix"
+    },
+    {
+      "proto": "HY2",
+      "entry": "64.32.13.230:443",
+      "exit_ip": "64.32.13.203",
+      "colo": "LAX",
+      "sni": "6f9a8496-tmm5c0-txkkcl-1fli7.los.hyhuawei.com",
+      "speed_kbs": 82.7,
+      "google_ms": 129,
+      "author": "HotDrify"
+    },
+    {
       "proto": "TUIC",
-      "entry": "198.247.124.153:33556",
+      "entry": "198.247.70.193:33556",
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 322.8,
-      "google_ms": 325,
-      "author": "kort0881"
+      "speed_kbs": 212.3,
+      "google_ms": 282,
+      "author": "nikita29a"
     }
   ],
-  "elapsed_sec": 371.8,
-  "updated_utc": "2026-12-31 10:08 UTC"
+  "elapsed_sec": 397.7,
+  "updated_utc": "2027-01-01 10:39 UTC"
 }

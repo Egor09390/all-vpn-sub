@@ -1,4 +1,8 @@
 #profile-title: base64:8J+HuvCfh7ggVVMgRGVlcC1WZXJpZmllZCBWUE4gKDE0NSBBdXRob3JzKQ==
 #profile-update-interval: 3
 #subscription-userinfo: upload=0; download=0; total=10737418240000000; expire=0
-tuic://4aa8b639-21ab-45df-acf3-1b9f9a605e35:alvin9999.com@quick2.634570.xyz:33556?sni=quick2.634570.xyz&congestion_control=cubic&alpn=h3#%F0%9F%87%BA%F0%9F%87%B8%20US-SJC%20%7C%20TUIC%20%7C%20322KB/s%20%7C%20325ms%20%7C%20quick2.634570.xyz%20%7C%20kort0881
+hysteria2://piFY4aTsACl4mfze@198.104.121.78:8443?sni=us.bubulf.xyz#%F0%9F%87%BA%F0%9F%87%B8%20US-LAX%20%7C%20HY2%20%7C%20480KB/s%20%7C%20142ms%20%7C%20us.bubulf.xyz%20%7C%20sakha1370
+hysteria2://6bd75dc7-9113-4e8a-a72d-5f0c7ceecb75@107.172.234.224:61005?sni=www.fangxiaobai123.xyz&obfs=salamander&obfs-password=def1dc3d87f34678d363551c6fff3bf7#%F0%9F%87%BA%F0%9F%87%B8%20US-SJC%20%7C%20HY2%20%7C%20333KB/s%20%7C%20671ms%20%7C%20fangxiaobai123.xyz%20%7C%20looomix
+hysteria2://7oPAkMUIMtJSVD4QSGzLc4yK@23.94.208.69:443?sni=hy2.mm22.top#%F0%9F%87%BA%F0%9F%87%B8%20US-SJC%20%7C%20HY2%20%7C%20202KB/s%20%7C%20523ms%20%7C%20hy2.mm22.top%20%7C%20looomix
+hysteria2://0abd5d38-fdf1-11ed-bade-f23c91369f2d@64.32.13.230:443?sni=6f9a8496-tmm5c0-txkkcl-1fli7.los.hyhuawei.com#%F0%9F%87%BA%F0%9F%87%B8%20US-LAX%20%7C%20HY2%20%7C%2082KB/s%20%7C%20129ms%20%7C%206f9a8496-tmm5c0-txkkcl-1fli7.los.hyhuawei.com%20%7C%20HotDrify
+tuic://4aa8b639-21ab-45df-acf3-1b9f9a605e35:alvin9999.com@198.247.70.193:33556?sni=quick2.634570.xyz&congestion_control=bbr&alpn=h3#%F0%9F%87%BA%F0%9F%87%B8%20US-SJC%20%7C%20TUIC%20%7C%20212KB/s%20%7C%20282ms%20%7C%20quick2.634570.xyz%20%7C%20nikita29a

@@ -1,76 +1,65 @@
 {
-  "unique_physical_us_candidates": 5701,
-  "tcp_alive": 3482,
-  "live_tested": 3578,
-  "passed_all_4_stages_raw": 7,
-  "unique_exit_ip_verified_us": 5,
+  "unique_physical_us_candidates": 5690,
+  "tcp_alive": 3462,
+  "live_tested": 3559,
+  "passed_all_4_stages_raw": 5,
+  "unique_exit_ip_verified_us": 4,
   "stage_breakdown": {
-    "fail_exc": 88,
-    "ok": 7,
-    "fail_s4_payload": 1
+    "fail_exc": 90,
+    "fail_s4_payload": 2,
+    "ok": 5
   },
   "by_proto": {
-    "HY2": 4,
+    "HY2": 3,
     "TUIC": 1
   },
   "by_author": {
-    "looomix": 2,
-    "sakha1370": 1,
-    "HotDrify": 1,
-    "nikita29a": 1
+    "NiREvil": 2,
+    "pie-with-jam": 1,
+    "barry-far": 1
   },
   "top_5_sample": [
-    {
-      "proto": "HY2",
-      "entry": "198.104.121.78:8443",
-      "exit_ip": "198.104.121.78",
-      "colo": "LAX",
-      "sni": "us.bubulf.xyz",
-      "speed_kbs": 480.1,
-      "google_ms": 142,
-      "author": "sakha1370"
-    },
     {
       "proto": "HY2",
       "entry": "107.172.234.224:61005",
       "exit_ip": "107.172.234.224",
       "colo": "SJC",
       "sni": "www.fangxiaobai123.xyz",
-      "speed_kbs": 333.6,
-      "google_ms": 671,
-      "author": "looomix"
+      "speed_kbs": 246.4,
+      "google_ms": 179,
+      "author": "pie-with-jam"
     },
     {
       "proto": "HY2",
-      "entry": "23.94.208.69:443",
-      "exit_ip": "23.94.208.69",
-      "colo": "SJC",
-      "sni": "hy2.mm22.top",
-      "speed_kbs": 202.9,
-      "google_ms": 523,
-      "author": "looomix"
-    },
-    {
-      "proto": "HY2",
-      "entry": "64.32.13.230:443",
-      "exit_ip": "64.32.13.203",
+      "entry": "161.153.68.98:443",
+      "exit_ip": "161.153.68.98",
       "colo": "LAX",
-      "sni": "6f9a8496-tmm5c0-txkkcl-1fli7.los.hyhuawei.com",
-      "speed_kbs": 82.7,
-      "google_ms": 129,
-      "author": "HotDrify"
+      "sni": "amd2.linqingyun.org",
+      "speed_kbs": 184.5,
+      "google_ms": 188,
+      "author": "NiREvil"
+    },
+    {
+      "proto": "HY2",
+      "entry": "141.148.151.51:443",
+      "exit_ip": "141.148.151.51",
+      "colo": "LAX",
+      "sni": "amd1.linqingyun.org",
+      "speed_kbs": 116.0,
+      "google_ms": 302,
+      "author": "NiREvil"
     },
     {
       "proto": "TUIC",
-      "entry": "198.247.70.193:33556",
+      "entry": "198.247.124.153:33556",
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 212.3,
-      "google_ms": 282,
-      "author": "nikita29a"
+      "speed_kbs": 286.1,
+      "google_ms": 294,
+      "author": "barry-far"
     }
   ],
-  "elapsed_sec": 397.7,
-  "updated_utc": "2027-01-01 10:39 UTC"
+  "elapsed_sec": 375.3,
+  "updated_utc": "2027-01-01 19:25 UTC"
 }

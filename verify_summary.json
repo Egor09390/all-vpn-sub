@@ -1,53 +1,44 @@
 {
-  "unique_physical_us_candidates": 5690,
-  "tcp_alive": 3462,
-  "live_tested": 3559,
-  "passed_all_4_stages_raw": 5,
-  "unique_exit_ip_verified_us": 4,
+  "unique_physical_us_candidates": 5468,
+  "tcp_alive": 3448,
+  "live_tested": 3510,
+  "passed_all_4_stages_raw": 4,
+  "unique_exit_ip_verified_us": 3,
   "stage_breakdown": {
-    "fail_exc": 90,
-    "fail_s4_payload": 2,
-    "ok": 5
+    "fail_exc": 56,
+    "ok": 4,
+    "fail_s1_non_us": 1,
+    "fail_s3_ext_ip": 1
   },
   "by_proto": {
-    "HY2": 3,
+    "HY2": 2,
     "TUIC": 1
   },
   "by_author": {
-    "NiREvil": 2,
+    "awesome-vpn": 1,
     "pie-with-jam": 1,
     "barry-far": 1
   },
   "top_5_sample": [
     {
       "proto": "HY2",
+      "entry": "198.44.19.125:8444",
+      "exit_ip": "198.44.19.125",
+      "colo": "LAX",
+      "sni": "198-44-19-125.sslip.io",
+      "speed_kbs": 434.8,
+      "google_ms": 103,
+      "author": "awesome-vpn"
+    },
+    {
+      "proto": "HY2",
       "entry": "107.172.234.224:61005",
       "exit_ip": "107.172.234.224",
       "colo": "SJC",
       "sni": "www.fangxiaobai123.xyz",
-      "speed_kbs": 246.4,
-      "google_ms": 179,
+      "speed_kbs": 207.7,
+      "google_ms": 313,
       "author": "pie-with-jam"
-    },
-    {
-      "proto": "HY2",
-      "entry": "161.153.68.98:443",
-      "exit_ip": "161.153.68.98",
-      "colo": "LAX",
-      "sni": "amd2.linqingyun.org",
-      "speed_kbs": 184.5,
-      "google_ms": 188,
-      "author": "NiREvil"
-    },
-    {
-      "proto": "HY2",
-      "entry": "141.148.151.51:443",
-      "exit_ip": "141.148.151.51",
-      "colo": "LAX",
-      "sni": "amd1.linqingyun.org",
-      "speed_kbs": 116.0,
-      "google_ms": 302,
-      "author": "NiREvil"
     },
     {
       "proto": "TUIC",
@@ -55,11 +46,11 @@
       "exit_ip": "198.247.124.187",
       "colo": "SJC",
       "sni": "quick2.634570.xyz",
-      "speed_kbs": 286.1,
-      "google_ms": 294,
+      "speed_kbs": 168.1,
+      "google_ms": 2324,
       "author": "barry-far"
     }
   ],
-  "elapsed_sec": 375.3,
-  "updated_utc": "2027-01-01 19:25 UTC"
+  "elapsed_sec": 381.4,
+  "updated_utc": "2027-01-02 09:55 UTC"
 }
